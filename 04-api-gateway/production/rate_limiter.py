@@ -4,7 +4,7 @@ In-Memory Rate Limiter
 Giới hạn số request mỗi user trong 1 khoảng thời gian.
 Trong production: thay bằng Redis-based rate limiter để scale.
 
-Algorithm: Sliding Window Counter
+Algorithm: Sliding Window Log
 - Mỗi user có 1 bucket
 - Bucket đếm request trong window (60 giây)
 - Vượt quá limit → trả về 429 Too Many Requests

@@ -4,6 +4,8 @@
 > **Student ID:** _________________________  
 > **Date:** _________________________
 
+> **Lưu ý cho lớp K5:** Part 6 phải làm trong `06-lab-complete/` của repo; không tạo/copy một cây `app/` mới ở gốc repo. Bài Part 1 đã được ghi và chạy kiểm chứng trong [`01-localhost-vs-production/MISSION_ANSWERS.md`](01-localhost-vs-production/MISSION_ANSWERS.md); khi nộp, tổng hợp nội dung đó cùng Part 2–5 vào `MISSION_ANSWERS.md` ở gốc repo theo [SUBMISSION.md](SUBMISSION.md).
+
 ---
 
 ##  Submission Requirements
@@ -62,31 +64,32 @@ Create a file `MISSION_ANSWERS.md` with your answers to all exercises:
 [Your explanations and test results]
 ```
 
+**CP1 đã kiểm chứng trong checkout này:** bản Develop trả 200 cho `POST /ask?question=Hello` khi bật `PYTHONUTF8=1`, nhưng không có `/health`; bản Production trả 200 cho health/readiness và `POST /ask` với JSON hợp lệ. Hai bản dùng request contract khác nhau. Kết quả đầy đủ, gồm mã HTTP trên Windows và các lưu ý cấu hình, nằm trong file câu trả lời CP1 đã liên kết ở trên.
+
 ---
 
 ### 2. Full Source Code - Lab 06 Complete (60 points)
 
-Your final production-ready agent, built from the skeleton in `06-lab-complete/` (xem mục **Hợp đồng** trong [06-lab-complete/README.md](06-lab-complete/README.md)):
+Your final production-ready agent, built from the skeleton in `06-lab-complete/` (xem mục **Hợp đồng** trong [06-lab-complete/README.md](06-lab-complete/README.md)). Với repo K5, các file phải nằm dưới `06-lab-complete/`, ví dụ:
 
 ```
 your-repo/
-├── app/
-│   ├── main.py              # Main application
-│   ├── config.py            # Configuration
-│   ├── auth.py              # Authentication
-│   ├── rate_limiter.py      # Rate limiting (Redis)
-│   ├── cost_guard.py        # Cost protection (Redis)
-│   └── redis_client.py      # Redis connection + health
-├── utils/
-│   └── mock_llm.py          # Mock LLM (provided)
-├── check_production_ready.py  # Grading script (provided, do not modify)
-├── Dockerfile               # Multi-stage build
-├── docker-compose.yml       # Full stack
-├── requirements.txt         # Dependencies
-├── .env.example             # Environment template
-├── .dockerignore            # Docker ignore
-├── railway.toml             # Railway config (or render.yaml)
-└── README.md                # Setup instructions
+└── 06-lab-complete/
+    ├── app/
+    │   ├── main.py              # Main application
+    │   ├── config.py            # Configuration
+    │   ├── auth.py              # Authentication
+    │   ├── rate_limiter.py      # Rate limiting (Redis)
+    │   ├── cost_guard.py        # Cost protection (Redis)
+    │   └── redis_client.py      # Redis connection + health
+    ├── utils/mock_llm.py        # Mock LLM (provided)
+    ├── check_production_ready.py
+    ├── Dockerfile               # Multi-stage build
+    ├── docker-compose.yml       # Full stack
+    ├── requirements.txt
+    ├── .env.example
+    ├── .dockerignore
+    └── railway.toml             # or render.yaml
 ```
 
 **Requirements:**
@@ -182,16 +185,17 @@ your-repo/
 ##  Pre-Submission Checklist
 
 - [ ] Repository is public (or instructor has access)
+- [x] CP1 develop/production comparison and local smoke tests recorded in `01-localhost-vs-production/MISSION_ANSWERS.md`
 - [ ] `MISSION_ANSWERS.md` completed with all exercises
 - [ ] `DEPLOYMENT.md` has working public URL
-- [ ] All source code in `app/` directory
+- [ ] Part 6 source code completed in `06-lab-complete/app/` (K5 layout)
 - [ ] `README.md` has clear setup instructions
 - [ ] No `.env` file committed (only `.env.example`)
 - [ ] No hardcoded secrets in code
 - [ ] Public URL is accessible and working
 - [ ] Screenshots included in `screenshots/` folder
 - [ ] Repository has clear commit history
-- [ ] `python check_production_ready.py` → `PASS 12/12`
+- [ ] From `06-lab-complete/`, `python check_production_ready.py` → `PASS 12/12`
 - [ ] `BENCHMARK_REPORT.md` điền đủ, có `reports/`, `benchmark-results/` và screenshot Part 7
 
 ---
@@ -205,12 +209,16 @@ Before submitting, verify your deployment:
 curl https://your-app.railway.app/health
 
 # 2. Authentication required
-curl https://your-app.railway.app/ask
+curl -i -X POST https://your-app.railway.app/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Hello"}'
 # Should return 401
 
 # 3. With API key works
-curl -H "X-API-Key: YOUR_KEY" https://your-app.railway.app/ask \
-  -X POST -d '{"user_id":"test","question":"Hello"}'
+curl -i -X POST https://your-app.railway.app/ask \
+  -H "X-API-Key: YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Hello"}'
 # Should return 200
 
 # 4. Rate limiting
